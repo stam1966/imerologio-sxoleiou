@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
-  "download": "https://raw.githubusercontent.com/stam1966/imerologio-sxoleiou/main/releases/imerologio-sxoleiou-1.0.0.zip",
+  "version": "1.1.0",
+  "download": "https://raw.githubusercontent.com/stam1966/imerologio-sxoleiou/main/releases/imerologio-sxoleiou-1.1.0.zip",
   "requires": "6.0",
   "requires_php": "7.4",
   "tested": "7.2",
   "date": "2026-12-24",
-  "changelog": "## 1.0.0\n- Πρώτη έκδοση."
+  "changelog": "## 1.1.0\n- Νέα εμφάνιση: δράσεις ανά μήνα, ημέρα της εβδομάδας, «Σήμερα / Αύριο / Σε 5 ημέρες».\n- Πιο απλή σελίδα: λίγες δράσεις στην αρχή, οι υπόλοιπες με ένα κλικ.\n- Κινητό: τα φίλτρα σε μία γραμμή, μεγαλύτερα κουμπιά. Κουμπί «Σήμερα» στη μηνιαία προβολή.\n## 1.0.0\n- Πρώτη έκδοση."
 }
