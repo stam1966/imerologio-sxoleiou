@@ -10,6 +10,10 @@ final class Imerologio_View {
 	const MONTHS = array( 'ΙΑΝ', 'ΦΕΒ', 'ΜΑΡ', 'ΑΠΡ', 'ΜΑΪ', 'ΙΟΥΝ', 'ΙΟΥΛ', 'ΑΥΓ', 'ΣΕΠ', 'ΟΚΤ', 'ΝΟΕ', 'ΔΕΚ' );
 	const FULL   = array( 'Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου' );
 
+	const NOM    = array( 'Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος' );
+	const WEEK   = array( 'Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο' );
+	const SHORT  = array( 'Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ' );
+
 	private static $count = 0;
 
 	public static function init() {
@@ -35,32 +39,55 @@ final class Imerologio_View {
 			$c = get_theme_mod( $mod );
 			return is_string( $c ) && preg_match( '/^#[0-9a-fA-F]{6}$/D', $c ) ? $c : $default;
 		};
-		return '--im-main:' . $pick( 'color_secondary', '#2F6F73' ) . ';--im-accent:' . $pick( 'color_primary', '#D4A017' );
+		$main = $pick( 'color_secondary', '#2F6F73' );
+		// Λευκά ή σκούρα γράμματα πάνω στο χρώμα του θέματος, ώστε να διαβάζονται πάντα (αντίθεση 4,5:1).
+		$lum = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+			$c    = hexdec( substr( $main, 1 + 2 * $i, 2 ) ) / 255;
+			$lum += $weight * ( $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 ) );
+		}
+		return '--im-main:' . $main . ';--im-on:' . ( 1.05 / ( $lum + 0.05 ) >= 4.5 ? '#fff' : '#1b242c' ) . ';--im-accent:' . $pick( 'color_primary', '#D4A017' );
+	}
+
+	private static function icon( $name ) {
+		$paths = array(
+			'time'  => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+			'group' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.500s5.9 1.9 6.5 5.500M16 4.800a3.5 3.5 0 0 1 0 6.400M18.5 14.900c1.7.9 2.7 2.6 3 5.1"/>',
+			'place' => '<path d="M12 21s7-6.3 7-11.500a7 7 0 0 0-14 0C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+			'phone' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.500h5"/>',
+		);
+		return '<svg class="im-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>';
 	}
 
 	private static function card( $e, $colors, $level, $extra = '' ) {
 		list( $y, $m, $d ) = explode( '-', $e['date'] );
+		$week      = (int) gmdate( 'w', gmmktime( 12, 0, 0, (int) $m, (int) $d, (int) $y ) );
 		$time      = $e['start'] . ( '' !== $e['start'] && '' !== $e['end'] ? '–' . $e['end'] : '' );
 		$cancelled = 'Ακυρώθηκε' === $e['status'];
 		$meta      = array_filter(
 			array(
-				'Ώρα'       => $time,
-				'Τάξη'      => $e['group'],
-				'Τοποθεσία' => $e['place'],
-			)
+				'time'  => $time,
+				'group' => $e['group'],
+				'place' => $e['place'],
+			),
+			'strlen'
+		);
+		$labels    = array(
+			'time'  => 'Ώρα',
+			'group' => 'Τάξη',
+			'place' => 'Τοποθεσία',
 		);
 		ob_start();
 		?>
 		<article class="im-card<?php echo $cancelled ? ' im-cancelled' : ''; ?>" id="<?php echo esc_attr( 'im-' . self::$count . '-' . $e['id'] ); ?>" data-date="<?php echo esc_attr( $e['date'] ); ?>" data-cat="<?php echo esc_attr( $e['category'] ); ?>" style="--c:<?php echo esc_attr( $colors[ $e['category'] ] ?? '#5B6B7A' ); ?>"<?php echo $extra; // phpcs:ignore WordPress.Security.EscapeOutput -- σταθερό κείμενο ?>>
-			<time class="im-date" datetime="<?php echo esc_attr( $e['date'] ); ?>"><span class="im-sr"><?php echo esc_html( (int) $d . ' ' . self::FULL[ (int) $m - 1 ] . ' ' . $y ); ?></span><b aria-hidden="true"><?php echo esc_html( $d ); ?></b><span aria-hidden="true"><?php echo esc_html( self::MONTHS[ (int) $m - 1 ] ); ?></span></time>
+			<time class="im-date" datetime="<?php echo esc_attr( $e['date'] ); ?>"><span class="im-sr"><?php echo esc_html( self::WEEK[ $week ] . ' ' . (int) $d . ' ' . self::FULL[ (int) $m - 1 ] . ' ' . $y ); ?></span><span class="im-wd" aria-hidden="true"><?php echo esc_html( self::SHORT[ $week ] ); ?></span><b aria-hidden="true"><?php echo (int) $d; ?></b><span class="im-mon" aria-hidden="true"><?php echo esc_html( self::MONTHS[ (int) $m - 1 ] ); ?></span></time>
 			<div class="im-body">
-				<?php if ( '' !== $e['category'] ) : ?><p class="im-cat"><?php echo esc_html( $e['category'] ); ?></p><?php endif; ?>
-				<?php if ( $cancelled ) : ?><p class="im-badge">Ακυρώθηκε</p><?php endif; ?>
+				<p class="im-top"><?php if ( '' !== $e['category'] ) : ?><span class="im-cat"><?php echo esc_html( $e['category'] ); ?></span><?php endif; ?><?php if ( $cancelled ) : ?><span class="im-badge">Ακυρώθηκε</span><?php else : ?><span class="im-when" hidden></span><?php endif; ?></p>
 				<h<?php echo (int) $level; ?> class="im-title"><?php echo esc_html( $e['title'] ); ?></h<?php echo (int) $level; ?>>
-				<?php if ( '' !== $e['text'] ) : ?><p class="im-text"><?php echo nl2br( esc_html( $e['text'] ) ); ?></p><?php endif; ?>
 				<?php if ( $meta ) : ?>
-					<p class="im-meta"><?php foreach ( $meta as $label => $value ) : ?><span><b><?php echo esc_html( $label ); ?>:</b> <?php echo esc_html( $value ); ?></span><?php endforeach; ?></p>
+					<p class="im-meta"><?php foreach ( $meta as $key => $value ) : ?><span><?php echo self::icon( $key ); // phpcs:ignore WordPress.Security.EscapeOutput -- σταθερό SVG ?><span class="im-sr"><?php echo esc_html( $labels[ $key ] ); ?>: </span><?php echo esc_html( $value ); ?></span><?php endforeach; ?></p>
 				<?php endif; ?>
+				<?php if ( '' !== $e['text'] ) : ?><p class="im-text"><?php echo nl2br( esc_html( $e['text'] ) ); ?></p><?php endif; ?>
 			</div>
 		</article>
 		<?php
@@ -118,30 +145,40 @@ final class Imerologio_View {
 		?>
 		<div class="im im-full" id="<?php echo esc_attr( $uid ); ?>" style="<?php echo esc_attr( self::style() ); ?>">
 			<div class="im-tabs" role="tablist" aria-label="Προβολή ημερολογίου" hidden>
-				<button type="button" role="tab" id="<?php echo esc_attr( $uid ); ?>-t1" aria-controls="<?php echo esc_attr( $uid ); ?>-list" aria-selected="true">Δράσεις (Λίστα)</button>
-				<button type="button" role="tab" id="<?php echo esc_attr( $uid ); ?>-t2" aria-controls="<?php echo esc_attr( $uid ); ?>-month" aria-selected="false" tabindex="-1">Μηνιαία Προβολή</button>
+				<button type="button" role="tab" id="<?php echo esc_attr( $uid ); ?>-t1" aria-controls="<?php echo esc_attr( $uid ); ?>-list" aria-selected="true">Λίστα</button>
+				<button type="button" role="tab" id="<?php echo esc_attr( $uid ); ?>-t2" aria-controls="<?php echo esc_attr( $uid ); ?>-month" aria-selected="false" tabindex="-1">Μήνας</button>
 			</div>
 			<?php if ( count( $cats ) > 1 ) : ?>
 				<div class="im-filters" role="group" aria-label="Φίλτρο κατηγορίας" hidden>
 					<button type="button" data-cat="" aria-pressed="true">Όλες</button>
 					<?php foreach ( $cats as $c ) : ?>
-						<button type="button" data-cat="<?php echo esc_attr( $c ); ?>" aria-pressed="false"><?php echo esc_html( $c ); ?></button>
+						<button type="button" data-cat="<?php echo esc_attr( $c ); ?>" aria-pressed="false" style="--c:<?php echo esc_attr( $colors[ $c ] ?? '#5B6B7A' ); ?>"><i aria-hidden="true"></i><?php echo esc_html( $c ); ?></button>
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
 			<div class="im-list" id="<?php echo esc_attr( $uid ); ?>-list" role="tabpanel" aria-labelledby="<?php echo esc_attr( $uid ); ?>-t1">
-				<button type="button" class="im-past-toggle" aria-expanded="false" hidden>Εμφάνιση προηγούμενων δράσεων</button>
+				<button type="button" class="im-past-toggle" aria-expanded="false" hidden>Προηγούμενες δράσεις</button>
 				<?php
+				$months = array();
 				foreach ( $events as $e ) {
-					echo self::card( $e, $colors, $level, $e['date'] < $today ? ' hidden' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped μέσα
+					$months[ substr( $e['date'], 0, 7 ) ][] = $e;
+				}
+				foreach ( $months as $ym => $items ) {
+					$old = end( $items )['date'] < $today;
+					echo '<section class="im-group"' . ( $old ? ' hidden' : '' ) . '><h' . (int) $level . ' class="im-gtitle">' . esc_html( self::NOM[ (int) substr( $ym, 5 ) - 1 ] . ' ' . substr( $ym, 0, 4 ) ) . '</h' . (int) $level . '>';
+					foreach ( $items as $e ) {
+						echo self::card( $e, $colors, min( 6, $level + 1 ), $e['date'] < $today ? ' hidden' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped μέσα
+					}
+					echo '</section>';
 				}
 				?>
-				<p class="im-empty" hidden>Δεν υπάρχουν προσεχείς δράσεις σε αυτή την κατηγορία.</p>
+				<button type="button" class="im-more" hidden></button>
+				<p class="im-empty" hidden>Δεν υπάρχουν προσεχείς δράσεις.</p>
 			</div>
 			<div class="im-month" id="<?php echo esc_attr( $uid ); ?>-month" role="tabpanel" aria-labelledby="<?php echo esc_attr( $uid ); ?>-t2" hidden></div>
 			<details class="im-subscribe">
-				<summary>Προσθήκη στο ημερολόγιό σας</summary>
-				<p>Οι δράσεις εμφανίζονται στο κινητό ή στον υπολογιστή σας και ενημερώνονται μόνες τους, συνήθως μέσα σε λίγες ώρες.</p>
+				<summary><?php echo self::icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput -- σταθερό SVG ?>Βάλτε το ημερολόγιο στο κινητό σας</summary>
+				<p>Οι δράσεις του σχολείου εμφανίζονται στο δικό σας ημερολόγιο και ενημερώνονται μόνες τους.</p>
 				<p class="im-links">
 					<a href="<?php echo esc_url( 'https://calendar.google.com/calendar/r?cid=' . rawurlencode( $webcal ) ); ?>" target="_blank" rel="noopener">Google Calendar<span class="im-sr"> (ανοίγει σε νέα καρτέλα)</span></a>
 					<a href="<?php echo esc_url( $webcal, array( 'webcal' ) ); ?>">iPhone / Outlook</a>

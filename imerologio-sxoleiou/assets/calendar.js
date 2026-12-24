@@ -14,6 +14,16 @@
   function cardsOf(root) { return Array.prototype.slice.call(root.querySelectorAll('.im-card')); }
   var now = today();
 
+  // «Σήμερα», «Αύριο», «Σε 5 ημέρες» για τις δράσεις των επόμενων δύο εβδομάδων.
+  function utc(d) { return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)); }
+  document.querySelectorAll('.im-when').forEach(function (w) {
+    var n = Math.round((utc(w.closest('.im-card').dataset.date) - utc(now)) / 864e5);
+    if (n < 0 || n > 14) { return; }
+    w.textContent = n === 0 ? 'Σήμερα' : n === 1 ? 'Αύριο' : 'Σε ' + n + ' ημέρες';
+    if (n < 2) { w.classList.add('im-soon'); }
+    w.hidden = false;
+  });
+
   document.querySelectorAll('.im-next').forEach(function (box) {
     var left = +box.dataset.n, shown = 0;
     cardsOf(box).forEach(function (c) { var ok = c.dataset.date >= now && left > 0; c.hidden = !ok; if (ok) { left--; shown++; } });
@@ -23,23 +33,38 @@
   document.querySelectorAll('.im-full').forEach(function (box) {
     var list = box.querySelector('.im-list'), month = box.querySelector('.im-month'), cards = cardsOf(list);
     var toggle = box.querySelector('.im-past-toggle'), empty = box.querySelector('.im-empty'), filters = box.querySelector('.im-filters');
-    var cat = '', past = false, view = null, picked = '';
+    var more = box.querySelector('.im-more'), groups = list.querySelectorAll('.im-group'), LIMIT = 8;
+    var cat = '', past = false, all = false, view = null, picked = '';
     function match(c) { return !cat || c.dataset.cat === cat; }
 
     function drawList() {
-      var before = 0, shown = 0;
+      var before = 0, next = 0, shown = 0;
       cards.forEach(function (c) {
         var old = c.dataset.date < now;
         if (old && match(c)) { before++; }
+        if (!old && match(c)) { next++; }
         c.hidden = !match(c) || (old && !past);
         if (!c.hidden) { shown++; }
       });
+      // Λίγες στην αρχή, οι υπόλοιπες με ένα κλικ (ποτέ κουμπί για μία ή δύο μόνο).
+      if (!all && next > LIMIT + 2) {
+        var k = 0;
+        cards.forEach(function (c) { if (c.dataset.date >= now && match(c) && ++k > LIMIT) { c.hidden = true; } });
+      }
+      groups.forEach(function (g) { g.hidden = !g.querySelector('.im-card:not([hidden])'); });
+      more.hidden = all || next <= LIMIT + 2;
+      more.textContent = 'Όλες οι προσεχείς δράσεις (' + next + ')';
       toggle.hidden = !before;
-      toggle.textContent = past ? 'Απόκρυψη προηγούμενων δράσεων' : 'Εμφάνιση προηγούμενων δράσεων (' + before + ')';
+      toggle.textContent = past ? 'Απόκρυψη προηγούμενων' : 'Προηγούμενες δράσεις (' + before + ')';
       toggle.setAttribute('aria-expanded', String(past));
       empty.hidden = shown > 0;
     }
     toggle.addEventListener('click', function () { past = !past; drawList(); });
+    more.addEventListener('click', function () {
+      var from = cards.filter(function (c) { return c.dataset.date >= now && match(c) && c.hidden; })[0];
+      all = true; drawList();
+      if (from) { from.tabIndex = -1; from.focus({ preventScroll: true }); }
+    });
 
     if (filters) {
       filters.hidden = false;
@@ -79,12 +104,14 @@
       var head = el('div', 'im-mhead'), title = el('h3', '', MONTHS[m] + ' ' + y);
       title.setAttribute('aria-live', 'polite');
       function nav(text, label, step, off) {
-        var b = el('button', '', text); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = off;
-        b.addEventListener('click', function () { view = shift(view, step); picked = ''; drawMonth(step); });
+        var b = el('button', step ? 'im-arrow' : '', text); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = off;
+        b.addEventListener('click', function () { view = step ? shift(view, step) : now.slice(0, 7); picked = ''; drawMonth(step || 1); });
         return b;
       }
       var prev = nav('‹', 'Προηγούμενος μήνας', -1, view <= first), next = nav('›', 'Επόμενος μήνας', 1, view >= last);
-      head.appendChild(prev); head.appendChild(title); head.appendChild(next); month.appendChild(head);
+      head.appendChild(title);
+      if (view !== now.slice(0, 7)) { head.appendChild(nav('Σήμερα', 'Τρέχων μήνας', 0, false)); }
+      head.appendChild(prev); head.appendChild(next); month.appendChild(head);
 
       var table = el('table', 'im-grid'), tr = el('tr'), thead = el('thead'), body = el('tbody');
       DAYS.forEach(function (d) { var th = el('th', '', d[0]); th.scope = 'col'; th.abbr = d[1]; tr.appendChild(th); });
@@ -97,7 +124,7 @@
         tr.appendChild(td);
         if (n < 1 || n > days) { td.className = 'im-out'; continue; }
         var iso = view + '-' + pad(n), items = by[iso] || [];
-        if (iso === now) { td.className = 'im-today'; }
+        td.className = (iso === now ? 'im-today' : '') + (i % 7 > 4 ? ' im-we' : '');
         var cell = el(items.length ? 'button' : 'div', 'im-day');
         cell.appendChild(el('span', 'im-num', String(n)));
         items.forEach(function (c) {
