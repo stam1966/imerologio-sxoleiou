@@ -3,8 +3,8 @@
  * Plugin Name:       Ημερολόγιο Σχολείου
  * Plugin URI:        https://github.com/stam1966/imerologio-sxoleiou
  * Update URI:        https://github.com/stam1966/imerologio-sxoleiou
- * Description:       Εμφανίζει τις δράσεις του σχολείου (λίστα, μηνιαία προβολή, επόμενες δράσεις, συνδρομή για κινητά). Ενημερώνεται από την εφαρμογή «Πρόγραμμα Δράσεων Σχολείου», χωρίς πίνακες και αρχεία.
- * Version:           1.1.0
+ * Description:       Εμφανίζει τις δράσεις του σχολείου (λίστα, μηνιαία προβολή, επόμενες δράσεις, συνδρομή για κινητά). Ενημερώνεται από την εφαρμογή «Γραμματεία Σχολείου», χωρίς πίνακες και αρχεία.
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Σταμάτης Κοκολόγος
@@ -21,5 +21,5 @@ require_once __DIR__ . '/includes/admin.php';
 require_once __DIR__ . '/includes/updater.php';
 
 final class Imerologio_Sxoleiou {
-	const VERSION = '1.1.0';
+	const VERSION = '1.2.0';
 }

@@ -178,11 +178,32 @@ final class Imerologio_View {
 			<div class="im-month" id="<?php echo esc_attr( $uid ); ?>-month" role="tabpanel" aria-labelledby="<?php echo esc_attr( $uid ); ?>-t2" hidden></div>
 			<details class="im-subscribe">
 				<summary><?php echo self::icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput -- σταθερό SVG ?>Βάλτε το ημερολόγιο στο κινητό σας</summary>
-				<p>Οι δράσεις του σχολείου εμφανίζονται στο δικό σας ημερολόγιο και ενημερώνονται μόνες τους.</p>
-				<p class="im-links">
-					<a href="<?php echo esc_url( 'https://calendar.google.com/calendar/r?cid=' . rawurlencode( $webcal ) ); ?>" target="_blank" rel="noopener">Google Calendar<span class="im-sr"> (ανοίγει σε νέα καρτέλα)</span></a>
-					<a href="<?php echo esc_url( $webcal, array( 'webcal' ) ); ?>">iPhone / Outlook</a>
-				</p>
+				<p>Οι δράσεις του σχολείου εμφανίζονται στο δικό σας ημερολόγιο και ενημερώνονται μόνες τους. Το κάνετε μία φορά.</p>
+				<div class="im-way">
+					<strong>iPhone ή iPad</strong>
+					<p>Πατήστε το κουμπί από τη συσκευή και επιβεβαιώστε την εγγραφή.</p>
+					<a class="im-btn" href="<?php echo esc_url( $webcal, array( 'webcal' ) ); ?>">Προσθήκη στο iPhone</a>
+				</div>
+				<div class="im-way">
+					<strong>Κινητό Android (Google Calendar)</strong>
+					<p>Η Google δέχεται την προσθήκη μόνο από υπολογιστή. Μετά το ημερολόγιο φαίνεται και στο κινητό.</p>
+					<ol>
+						<li>Ανοίξτε αυτή τη σελίδα σε <b>υπολογιστή</b>, με τον λογαριασμό Google που έχετε στο κινητό.</li>
+						<li>Πατήστε το κουμπί και μετά «Προσθήκη».</li>
+						<li>Αν δεν εμφανιστεί στο κινητό: Google Calendar → Ρυθμίσεις → το ημερολόγιο του σχολείου → ανοίξτε τον «Συγχρονισμό».</li>
+					</ol>
+					<a class="im-btn" href="<?php echo esc_url( 'https://calendar.google.com/calendar/r?cid=' . rawurlencode( $webcal ) ); ?>" target="_blank" rel="noopener">Προσθήκη στο Google Calendar<span class="im-sr"> (ανοίγει σε νέα καρτέλα)</span></a>
+				</div>
+				<div class="im-way">
+					<strong><label for="<?php echo esc_attr( $uid ); ?>-feed">Outlook ή άλλη εφαρμογή</label></strong>
+					<p>Αντιγράψτε τον σύνδεσμο και επικολλήστε τον στην «Προσθήκη ημερολογίου από διεύθυνση URL».</p>
+					<div class="im-copy">
+						<input type="text" readonly id="<?php echo esc_attr( $uid ); ?>-feed" value="<?php echo esc_url( $feed ); ?>">
+						<button type="button" class="im-btn" hidden>Αντιγραφή συνδέσμου</button>
+						<span class="im-sr" role="status"></span>
+					</div>
+				</div>
+				<p class="im-note">Οι αλλαγές μπορεί να φανούν στο κινητό σας έως και μία ημέρα αργότερα. Η τελευταία εικόνα είναι πάντα σε αυτή τη σελίδα.</p>
 			</details>
 		</div>
 		<?php

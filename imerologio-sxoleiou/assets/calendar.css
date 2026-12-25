@@ -71,8 +71,16 @@
 .im-subscribe summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .im-subscribe[open] summary::after{margin-top:4px;transform:rotate(-135deg)}
 .im .im-subscribe p{margin:0;padding:0 18px 14px}
-.im .im-links{display:flex;flex-wrap:wrap;gap:10px}
-.im .im-links a{padding:11px 18px;border-radius:10px;background:var(--im-main);color:var(--im-on);font-weight:600;text-decoration:none}
+.im .im-way{padding:14px 18px 18px;border-top:1px solid var(--im-line)}
+.im .im-way strong{display:block;margin-bottom:4px}
+.im .im-way label{margin:0;font:inherit;color:inherit}
+.im .im-way p{padding:0;margin:0 0 12px;color:var(--im-soft)}
+.im .im-way ol{margin:0 0 14px;padding-left:22px}
+.im .im-way li{margin:0 0 6px}
+.im .im-btn{display:inline-block;padding:11px 18px;border:0;border-radius:10px;background:var(--im-main);color:var(--im-on);font-size:1rem;font-weight:600;text-decoration:none}
+.im .im-copy{display:flex;flex-wrap:wrap;gap:10px}
+.im .im-copy input{flex:1 1 240px;min-width:0;width:auto;height:auto;margin:0;padding:11px 12px;border:1px solid var(--im-line);border-radius:10px;background:#f6f8f8;color:var(--im-ink);font-size:.95rem;box-shadow:none}
+.im .im-subscribe p.im-note{padding:14px 18px;border-top:1px solid var(--im-line);color:var(--im-soft);font-size:.95rem}
 
 @media (max-width:640px){
 	.im .im-tabs{display:flex}

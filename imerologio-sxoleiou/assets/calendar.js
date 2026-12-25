@@ -160,5 +160,19 @@
       }
     }
     drawList();
+
+    /* ---------- αντιγραφή συνδέσμου συνδρομής ---------- */
+    var copy = box.querySelector('.im-copy'), btn = copy.querySelector('button'), field = copy.querySelector('input');
+    btn.hidden = false;
+    field.addEventListener('focus', function () { field.select(); });
+    function said(ok) {
+      var t = ok ? 'Αντιγράφηκε' : 'Πατήστε Ctrl+C';
+      btn.textContent = t; copy.querySelector('[role=status]').textContent = t;
+      setTimeout(function () { btn.textContent = 'Αντιγραφή συνδέσμου'; }, 2500);
+    }
+    function old() { field.focus(); field.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } said(ok); }
+    btn.addEventListener('click', function () {
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(field.value).then(function () { said(true); }, old); } else { old(); }
+    });
   });
 })();

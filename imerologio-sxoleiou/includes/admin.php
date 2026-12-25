@@ -63,11 +63,11 @@ final class Imerologio_Admin {
 			<h1>Ημερολόγιο σχολείου</h1>
 			<?php echo Imerologio_Updater::notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<p style="font-size:14px"><strong><?php echo esc_html( self::summary() ); ?></strong></p>
-			<p>Οι δράσεις γράφονται και αλλάζουν μόνο στην εφαρμογή «Πρόγραμμα Δράσεων Σχολείου». Εδώ δεν χρειάζεται να συμπληρώσετε τίποτα.</p>
+			<p>Οι δράσεις γράφονται και αλλάζουν μόνο στην εφαρμογή «Γραμματεία Σχολείου». Εδώ δεν χρειάζεται να συμπληρώσετε τίποτα.</p>
 
 			<h2>1. Σύνδεση με την εφαρμογή</h2>
 			<?php if ( $code ) : ?>
-				<div class="notice notice-success inline"><p><strong>Ο κωδικός σύνδεσης είναι έτοιμος.</strong> Αντιγράψτε τον τώρα, δεν θα εμφανιστεί ξανά. Στην εφαρμογή: Ρυθμίσεις → Ιστοσελίδα → επικόλληση → «Σύνδεση».</p>
+				<div class="notice notice-success inline"><p><strong>Ο κωδικός σύνδεσης είναι έτοιμος.</strong> Αντιγράψτε τον τώρα, δεν θα εμφανιστεί ξανά. Στη Γραμματεία: Πρόγραμμα Δράσεων → Ρυθμίσεις → Ιστοσελίδα → επικόλληση → «Σύνδεση».</p>
 				<p><input type="text" readonly class="large-text code" id="im-code" value="<?php echo esc_attr( $code ); ?>" aria-label="Κωδικός σύνδεσης" onfocus="this.select()"></p>
 				<p><button type="button" class="button button-primary" data-copy="im-code">Αντιγραφή κωδικού</button></p></div>
 			<?php elseif ( Imerologio_Data::has_key() ) : ?>
